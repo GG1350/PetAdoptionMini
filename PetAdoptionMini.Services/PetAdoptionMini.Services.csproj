@@ -9,7 +9,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PetAdoptionMini.Data\PetAdoptionMini.Data.csproj" />
-    <ProjectReference Include="..\PetAdoptionMini.Web\PetAdoptionMini.Web.csproj" />
   </ItemGroup>
 
 </Project>

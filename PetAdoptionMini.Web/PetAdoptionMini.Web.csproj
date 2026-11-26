@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PetAdoptionMini.Data\PetAdoptionMini.Data.csproj" />
+    <ProjectReference Include="..\PetAdoptionMini.Services\PetAdoptionMini.Services.csproj" />
   </ItemGroup>
 
 </Project>
