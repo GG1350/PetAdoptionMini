@@ -1,13 +1,17 @@
 ﻿using PetAdoptionMini.Data.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PetAdoptionMini.Services.Interfaces
 {
     public interface IShelterServices
     {
+        Task<List<Shelter>> GetAllAsync();
+
+        Task<Shelter?> GetByIdAsync(Guid id);
+
+        Task CreateAsync(Shelter shelter);
+
+        Task UpdateAsync(Shelter shelter);
+
+        Task DeleteAsync(Guid id);
     }
 }
