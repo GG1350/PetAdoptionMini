@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PetAdoptionMini.Data;
 using PetAdoptionMini.Services;
+using PetAdoptionMini.Services.Interfaces;
 
 namespace PetAdoptionMini.Web
 {
@@ -16,7 +17,10 @@ namespace PetAdoptionMini.Web
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+
+            //Services
             builder.Services.AddScoped<IAdoptionServices, AdoptionServices>();
+            builder.Services.AddScoped<IPetSpeciesServices, PetSpeciesServices>();
 
             var app = builder.Build();
 
