@@ -248,6 +248,11 @@ namespace PetAdoptionMini.Services
                 throw new ArgumentException(
                     "Трябва да изберете приют.");
             }
+            if (pet.Description?.Length > 2000)
+            {
+                throw new ArgumentException(
+                    "Описанието не може да надвишава 2000 символа.");
+            }
         }
     }
 }

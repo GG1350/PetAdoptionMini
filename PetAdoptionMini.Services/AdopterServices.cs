@@ -35,6 +35,13 @@ namespace PetAdoptionMini.Services
 
             adopter.Name = adopter.Name.Trim();
             adopter.Email = adopter.Email.Trim();
+            bool emailExists = await _db.Adopters.AnyAsync(a => a.Email == adopter.Email);
+
+            if (emailExists)
+            {
+                throw new InvalidOperationException("Кандидат с този имейл вече съществува.");
+            }
+
             adopter.Phone = string.IsNullOrWhiteSpace(adopter.Phone)
                 ? null
                 : adopter.Phone.Trim();
@@ -56,12 +63,22 @@ namespace PetAdoptionMini.Services
 
             if (existingAdopter == null)
             {
-                throw new InvalidOperationException(
-                    "Кандидатът за осиновяване не е намерен.");
+                throw new InvalidOperationException("Кандидатът за осиновяване не е намерен.");
+            }
+            string newEmail = adopter.Email.Trim();
+
+            bool emailExists = await _db.Adopters
+                .AnyAsync(a =>
+                    a.Email == newEmail &&
+                    a.AdopterId != adopter.AdopterId);
+
+            if (emailExists)
+            {
+                throw new InvalidOperationException("Кандидат с този имейл вече съществува.");
             }
 
             existingAdopter.Name = adopter.Name.Trim();
-            existingAdopter.Email = adopter.Email.Trim();
+            existingAdopter.Email = newEmail;
             existingAdopter.Phone =
                 string.IsNullOrWhiteSpace(adopter.Phone)
                     ? null
@@ -77,8 +94,7 @@ namespace PetAdoptionMini.Services
 
             if (adopter == null)
             {
-                throw new InvalidOperationException(
-                    "Кандидатът за осиновяване не е намерен.");
+                throw new InvalidOperationException("Кандидатът за осиновяване не е намерен.");
             }
 
             bool hasAdoptedPets = await _db.Pets
