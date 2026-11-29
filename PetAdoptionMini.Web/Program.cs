@@ -23,6 +23,7 @@ namespace PetAdoptionMini.Web
             builder.Services.AddScoped<IPetSpeciesServices, PetSpeciesServices>();
             builder.Services.AddScoped<IShelterServices, ShelterServices>();
             builder.Services.AddScoped<IAdopterServices, AdopterServices>();
+            builder.Services.AddScoped<IPetServices, PetServices>();
 
             var app = builder.Build();
 
