@@ -106,7 +106,7 @@ namespace PetAdoptionMini.Services
             if (!speciesExists)
             {
                 throw new InvalidOperationException(
-                    "Избраният вид животно не съществува.");
+                    "Избраната порода не съществува.");
             }
 
             bool shelterExists = await _db.Shelters
@@ -155,7 +155,7 @@ namespace PetAdoptionMini.Services
             if (!speciesExists)
             {
                 throw new InvalidOperationException(
-                    "Избраният вид животно не съществува.");
+                    "Избраната порода не съществува.");
             }
 
             bool shelterExists = await _db.Shelters
@@ -240,7 +240,7 @@ namespace PetAdoptionMini.Services
             if (pet.PetSpeciesId == Guid.Empty)
             {
                 throw new ArgumentException(
-                    "Трябва да изберете вид животно.");
+                    "Трябва да изберете порода.");
             }
 
             if (pet.ShelterId == Guid.Empty)
