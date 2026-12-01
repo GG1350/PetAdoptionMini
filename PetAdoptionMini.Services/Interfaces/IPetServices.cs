@@ -21,7 +21,7 @@ namespace PetAdoptionMini.Services.Interfaces
 
         Task CreateAsync(PetCreateDto petDto);
 
-        Task UpdateAsync(Pet pet);
+        Task UpdateAsync(PetUpdateDto petDto);
 
         Task DeleteAsync(Guid id);
 

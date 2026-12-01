@@ -132,47 +132,26 @@ namespace PetAdoptionMini.Services
             await _db.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Pet pet)
+        public async Task UpdateAsync(PetUpdateDto petDto)
         {
+            ArgumentNullException.ThrowIfNull(petDto);
+
+            var pet = await _db.Pets
+                .FirstOrDefaultAsync(p => p.PetId == petDto.PetId);
+
             if (pet == null)
             {
-                throw new ArgumentNullException(nameof(pet));
+                throw new KeyNotFoundException(
+                    $"Pet with ID {petDto.PetId} was not found.");
             }
+
+            pet.Name = petDto.Name;
+            pet.Age = petDto.Age;
+            pet.Description = petDto.Description;
+            pet.PetSpeciesId = petDto.PetSpeciesId;
+            pet.ShelterId = petDto.ShelterId;
 
             ValidatePet(pet);
-
-            var existingPet = await _db.Pets
-                .FirstOrDefaultAsync(p => p.PetId == pet.PetId);
-
-            if (existingPet == null)
-            {
-                throw new InvalidOperationException(
-                    "Животното не е намерено.");
-            }
-
-            bool speciesExists = await _db.PetSpecies
-                .AnyAsync(s => s.PetSpeciesId == pet.PetSpeciesId);
-
-            if (!speciesExists)
-            {
-                throw new InvalidOperationException(
-                    "Избраната порода не съществува.");
-            }
-
-            bool shelterExists = await _db.Shelters
-                .AnyAsync(s => s.ShelterId == pet.ShelterId);
-
-            if (!shelterExists)
-            {
-                throw new InvalidOperationException(
-                    "Избраният приют не съществува.");
-            }
-
-            existingPet.Name = pet.Name.Trim();
-            existingPet.Age = pet.Age;
-            existingPet.Description = pet.Description;
-            existingPet.PetSpeciesId = pet.PetSpeciesId;
-            existingPet.ShelterId = pet.ShelterId;
 
             await _db.SaveChangesAsync();
         }
