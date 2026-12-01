@@ -2,6 +2,7 @@
 using PetAdoptionMini.Data;
 using PetAdoptionMini.Data.Entities;
 using PetAdoptionMini.Data.Enums;
+using PetAdoptionMini.Services.DTOs.Pets;
 using PetAdoptionMini.Services.Interfaces;
 
 namespace PetAdoptionMini.Services
@@ -15,14 +16,18 @@ namespace PetAdoptionMini.Services
             _db = db;
         }
 
-        public async Task<List<Pet>> GetAllAsync()
+        public async Task<List<PetListDto>> GetAllAsync()
         {
             return await _db.Pets
-                .AsNoTracking()
-                .Include(p => p.PetSpecies)
-                .Include(p => p.Shelter)
-                .Include(p => p.Adopter)
-                .OrderBy(p => p.Name)
+                .Select(p => new PetListDto
+                {
+                    PetId = p.PetId,
+                    Name = p.Name,
+                    SpeciesName = p.PetSpecies!.Name,
+                    Age = p.Age,
+                    Status = p.Status,
+                    ShelterName = p.Shelter!.Name
+                })
                 .ToListAsync();
         }
 
