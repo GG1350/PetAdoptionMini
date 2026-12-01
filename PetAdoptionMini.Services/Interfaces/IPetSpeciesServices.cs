@@ -1,4 +1,5 @@
 ﻿using PetAdoptionMini.Data.Entities;
+using PetAdoptionMini.Services.DTOs.Species;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,11 +10,11 @@ namespace PetAdoptionMini.Services.Interfaces
 {
     public interface IPetSpeciesServices
     {
-        Task<List<PetSpecies>> GetAllAsync();
+        Task<List<PetSpeciesDto>> GetAllAsync();
 
-        Task<PetSpecies?> GetByIdAsync(Guid id);
+        Task<PetSpeciesDto?> GetByIdAsync(Guid id);
 
-        Task CreateAsync(PetSpecies petSpecies);
+        Task CreateAsync(PetSpeciesCreateDto speciesDto);
 
         Task UpdateAsync(PetSpecies petSpecies);
 

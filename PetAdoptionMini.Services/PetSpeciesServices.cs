@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PetAdoptionMini.Data;
 using PetAdoptionMini.Data.Entities;
+using PetAdoptionMini.Services.DTOs.Species;
 using PetAdoptionMini.Services.Interfaces;
 
 namespace PetAdoptionMini.Services
@@ -14,43 +15,61 @@ namespace PetAdoptionMini.Services
             _db = db;
         }
 
-        public async Task<List<PetSpecies>> GetAllAsync()
+        public async Task<List<PetSpeciesDto>> GetAllAsync()
         {
             return await _db.PetSpecies
-                .AsNoTracking()
-                .OrderBy(s => s.Name)
+                .Select(s => new PetSpeciesDto
+                {
+                    PetSpeciesId = s.PetSpeciesId,
+                    Name = s.Name
+                })
                 .ToListAsync();
         }
 
-        public async Task<PetSpecies?> GetByIdAsync(Guid id)
+        public async Task<PetSpeciesDto?> GetByIdAsync(Guid id)
         {
             return await _db.PetSpecies
-                .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.PetSpeciesId == id);
+                .Where(s => s.PetSpeciesId == id)
+                .Select(s => new PetSpeciesDto
+                {
+                    PetSpeciesId = s.PetSpeciesId,
+                    Name = s.Name
+                })
+                .FirstOrDefaultAsync();
         }
 
-        public async Task CreateAsync(PetSpecies petSpecies)
+        public async Task CreateAsync(PetSpeciesCreateDto speciesDto)
         {
-            if (string.IsNullOrWhiteSpace(petSpecies.Name))
+            ArgumentNullException.ThrowIfNull(speciesDto);
+
+            var name = speciesDto.Name?.Trim();
+
+            if (string.IsNullOrWhiteSpace(name))
             {
-                throw new ArgumentException(
-                    "Породата е задължителна.");
+                throw new ArgumentException("Species name is required.");
             }
 
-            petSpecies.Name = petSpecies.Name.Trim();
+            if (name.Length > 100)
+            {
+                throw new ArgumentException("Species name cannot exceed 100 characters.");
+            }
 
-            bool exists = await _db.PetSpecies
-                .AnyAsync(s => s.Name == petSpecies.Name);
+            var exists = await _db.PetSpecies
+                .AnyAsync(s => s.Name == name);
 
             if (exists)
             {
                 throw new InvalidOperationException(
-                    "Тази порода вече съществува.");
+                    "A species with this name already exists.");
             }
 
-            petSpecies.PetSpeciesId = Guid.NewGuid();
+            var species = new PetSpecies
+            {
+                PetSpeciesId = Guid.NewGuid(),
+                Name = name
+            };
 
-            _db.PetSpecies.Add(petSpecies);
+            _db.PetSpecies.Add(species);
 
             await _db.SaveChangesAsync();
         }
