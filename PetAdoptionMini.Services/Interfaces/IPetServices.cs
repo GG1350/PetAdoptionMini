@@ -19,7 +19,7 @@ namespace PetAdoptionMini.Services.Interfaces
 
         Task<List<Pet>> SearchAsync(string? name,PetStatus? status,Guid? petSpeciesId,Guid? shelterId);
 
-        Task CreateAsync(Pet pet);
+        Task CreateAsync(PetCreateDto petDto);
 
         Task UpdateAsync(Pet pet);
 

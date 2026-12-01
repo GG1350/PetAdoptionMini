@@ -109,40 +109,23 @@ namespace PetAdoptionMini.Services
                 .ToListAsync();
         }
 
-        public async Task CreateAsync(Pet pet)
+        public async Task CreateAsync(PetCreateDto petDto)
         {
-            if (pet == null)
+            ArgumentNullException.ThrowIfNull(petDto);
+
+            var pet = new Pet
             {
-                throw new ArgumentNullException(nameof(pet));
-            }
+                PetId = Guid.NewGuid(),
+                Name = petDto.Name,
+                Age = petDto.Age,
+                Description = petDto.Description,
+                PetSpeciesId = petDto.PetSpeciesId,
+                ShelterId = petDto.ShelterId,
+                Status = PetStatus.SearchingForHome,
+                AdopterId = null
+            };
 
             ValidatePet(pet);
-
-            bool speciesExists = await _db.PetSpecies
-                .AnyAsync(s => s.PetSpeciesId == pet.PetSpeciesId);
-
-            if (!speciesExists)
-            {
-                throw new InvalidOperationException(
-                    "Избраната порода не съществува.");
-            }
-
-            bool shelterExists = await _db.Shelters
-                .AnyAsync(s => s.ShelterId == pet.ShelterId);
-
-            if (!shelterExists)
-            {
-                throw new InvalidOperationException(
-                    "Избраният приют не съществува.");
-            }
-
-            pet.PetId = Guid.NewGuid();
-
-            pet.Status = PetStatus.SearchingForHome;
-            pet.AdopterId = null;
-            pet.Adopter = null;
-
-            pet.Name = pet.Name.Trim();
 
             _db.Pets.Add(pet);
 
