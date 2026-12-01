@@ -142,7 +142,7 @@ namespace PetAdoptionMini.Services
             if (pet == null)
             {
                 throw new KeyNotFoundException(
-                    $"Pet with ID {petDto.PetId} was not found.");
+                    $"Животно с ID {petDto.PetId} не е намерено.");
             }
 
             pet.Name = petDto.Name;

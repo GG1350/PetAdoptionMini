@@ -46,12 +46,12 @@ namespace PetAdoptionMini.Services
 
             if (string.IsNullOrWhiteSpace(name))
             {
-                throw new ArgumentException("Species name is required.");
+                throw new ArgumentException("Име на порода е задължително.");
             }
 
             if (name.Length > 100)
             {
-                throw new ArgumentException("Species name cannot exceed 100 characters.");
+                throw new ArgumentException("Името на породата не може да надвишава 100 символа.");
             }
 
             var exists = await _db.PetSpecies
@@ -60,7 +60,7 @@ namespace PetAdoptionMini.Services
             if (exists)
             {
                 throw new InvalidOperationException(
-                    "A species with this name already exists.");
+                    "Порода с това име вече съществува.");
             }
 
             var species = new PetSpecies
@@ -74,38 +74,42 @@ namespace PetAdoptionMini.Services
             await _db.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(PetSpecies petSpecies)
+        public async Task UpdateAsync(PetSpeciesUpdateDto speciesDto)
         {
-            if (string.IsNullOrWhiteSpace(petSpecies.Name))
+            ArgumentNullException.ThrowIfNull(speciesDto);
+
+            var name = speciesDto.Name?.Trim();
+
+            if (string.IsNullOrWhiteSpace(name))
             {
-                throw new ArgumentException(
-                    "Породата е задължителна.");
+                throw new ArgumentException("Име на порода е задължително.");
             }
 
-            string newName = petSpecies.Name.Trim();
-
-            var existingSpecies = await _db.PetSpecies
-                .FirstOrDefaultAsync(
-                    s => s.PetSpeciesId == petSpecies.PetSpeciesId);
-
-            if (existingSpecies == null)
+            if (name.Length > 100)
             {
-                throw new InvalidOperationException(
-                    "Породата не е намерена.");
+                throw new ArgumentException("Името на породата не може да надвишава 100 символа.");
             }
 
-            bool nameExists = await _db.PetSpecies
-                .AnyAsync(s =>
-                    s.Name == newName &&
-                    s.PetSpeciesId != petSpecies.PetSpeciesId);
+            var species = await _db.PetSpecies
+                .FirstOrDefaultAsync(s => s.PetSpeciesId == speciesDto.PetSpeciesId);
+
+            if (species == null)
+            {
+                throw new KeyNotFoundException(
+                    $"Порода с ID {speciesDto.PetSpeciesId} не е намерена.");
+            }
+
+            var nameExists = await _db.PetSpecies
+                .AnyAsync(s => s.PetSpeciesId != speciesDto.PetSpeciesId
+                            && s.Name == name);
 
             if (nameExists)
             {
                 throw new InvalidOperationException(
-                    "Тази порода вече съществува.");
+                    "Порода с това име вече съществува.");
             }
 
-            existingSpecies.Name = newName;
+            species.Name = name;
 
             await _db.SaveChangesAsync();
         }
