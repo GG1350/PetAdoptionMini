@@ -31,14 +31,27 @@ namespace PetAdoptionMini.Services
                 .ToListAsync();
         }
 
-        public async Task<Pet?> GetByIdAsync(Guid id)
+        public async Task<PetDetailsDto?> GetByIdAsync(Guid id)
         {
             return await _db.Pets
-                .AsNoTracking()
-                .Include(p => p.PetSpecies)
-                .Include(p => p.Shelter)
-                .Include(p => p.Adopter)
-                .FirstOrDefaultAsync(p => p.PetId == id);
+                .Where(p => p.PetId == id)
+                .Select(p => new PetDetailsDto
+                {
+                    PetId = p.PetId,
+                    Name = p.Name,
+                    SpeciesName = p.PetSpecies!.Name,
+                    Age = p.Age,
+                    Description = p.Description,
+                    Status = p.Status,
+                    ShelterId = p.ShelterId,
+                    ShelterName = p.Shelter!.Name,
+                    ShelterSettlement = p.Shelter!.Settlement,
+                    AdopterId = p.AdopterId,
+                    AdopterName = p.Adopter != null
+                        ? p.Adopter.Name
+                        : null
+                })
+                .FirstOrDefaultAsync();
         }
 
         public async Task<List<Pet>> GetByShelterIdAsync(Guid shelterId)

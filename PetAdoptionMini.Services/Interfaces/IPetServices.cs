@@ -13,7 +13,7 @@ namespace PetAdoptionMini.Services.Interfaces
     {
         Task<List<PetListDto>> GetAllAsync();
 
-        Task<Pet?> GetByIdAsync(Guid id);
+        Task<PetDetailsDto?> GetByIdAsync(Guid id);
 
         Task<List<Pet>> GetByShelterIdAsync(Guid shelterId);
 
