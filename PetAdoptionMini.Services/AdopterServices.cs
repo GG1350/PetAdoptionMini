@@ -1,88 +1,106 @@
-﻿using PetAdoptionMini.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using PetAdoptionMini.Data;
 using PetAdoptionMini.Data.Entities;
-using System.ComponentModel.DataAnnotations;
-using Microsoft.EntityFrameworkCore;
+using PetAdoptionMini.Services.DTOs.Adopters;
 using PetAdoptionMini.Services.Interfaces;
+using System.ComponentModel.DataAnnotations;
 
 namespace PetAdoptionMini.Services
 {
     public class AdopterServices:IAdopterServices
     {
         private readonly PetAdoptionMiniDbContext _db;
+
         public AdopterServices(PetAdoptionMiniDbContext db)
         {
             _db = db;
         }
 
-        public async Task<List<Adopter>> GetAllAsync()
+        public async Task<List<AdopterDto>> GetAllAsync()
         {
             return await _db.Adopters
-                .AsNoTracking()
-                .OrderBy(a => a.Name)
+                .Select(a => new AdopterDto
+                {
+                    AdopterId = a.AdopterId,
+                    Name = a.Name,
+                    Email = a.Email,
+                    Phone = a.Phone
+                })
                 .ToListAsync();
         }
 
-        public async Task<Adopter?> GetByIdAsync(Guid id)
+        public async Task<AdopterDto?> GetByIdAsync(Guid id)
         {
             return await _db.Adopters
-                .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.AdopterId == id);
+                .Where(a => a.AdopterId == id)
+                .Select(a => new AdopterDto
+                {
+                    AdopterId = a.AdopterId,
+                    Name = a.Name,
+                    Email = a.Email,
+                    Phone = a.Phone
+                })
+                .FirstOrDefaultAsync();
         }
 
-        public async Task CreateAsync(Adopter adopter)
+        public async Task CreateAsync(AdopterCreateDto adopterDto)
         {
-            ValidateAdopter(adopter);
+            if (string.IsNullOrWhiteSpace(adopterDto.Name))
+                throw new ArgumentException("Името на осиновителя е задължително.");
 
-            adopter.Name = adopter.Name.Trim();
-            adopter.Email = adopter.Email.Trim();
-            bool emailExists = await _db.Adopters.AnyAsync(a => a.Email == adopter.Email);
+            if (string.IsNullOrWhiteSpace(adopterDto.Email))
+                throw new ArgumentException("Имейлът на осиновителя е задължителен.");
+
+            string email = adopterDto.Email.Trim();
+
+            bool emailExists = await _db.Adopters
+                .AnyAsync(a => a.Email == email);
 
             if (emailExists)
+                throw new InvalidOperationException("Осиновител с този имейл вече съществува.");
+
+            var adopter = new Adopter
             {
-                throw new InvalidOperationException("Кандидат с този имейл вече съществува.");
-            }
-
-            adopter.Phone = string.IsNullOrWhiteSpace(adopter.Phone)
-                ? null
-                : adopter.Phone.Trim();
-
-            adopter.AdopterId = Guid.NewGuid();
+                AdopterId = Guid.NewGuid(),
+                Name = adopterDto.Name.Trim(),
+                Email = email,
+                Phone = string.IsNullOrWhiteSpace(adopterDto.Phone)
+                    ? null
+                    : adopterDto.Phone.Trim()
+            };
 
             _db.Adopters.Add(adopter);
-
             await _db.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Adopter adopter)
+        public async Task UpdateAsync(AdopterUpdateDto adopterDto)
         {
-            ValidateAdopter(adopter);
+            if (string.IsNullOrWhiteSpace(adopterDto.Name))
+                throw new ArgumentException("Името на осиновителя е задължително.");
 
-            var existingAdopter = await _db.Adopters
-                .FirstOrDefaultAsync(
-                    a => a.AdopterId == adopter.AdopterId);
+            if (string.IsNullOrWhiteSpace(adopterDto.Email))
+                throw new ArgumentException("Имейлът на осиновителя е задължителен.");
 
-            if (existingAdopter == null)
-            {
-                throw new InvalidOperationException("Кандидатът за осиновяване не е намерен.");
-            }
-            string newEmail = adopter.Email.Trim();
+            string email = adopterDto.Email.Trim();
+
+            var adopter = await _db.Adopters
+                .FirstOrDefaultAsync(a => a.AdopterId == adopterDto.AdopterId);
+
+            if (adopter == null)
+                throw new KeyNotFoundException("Осиновителят не е намерен.");
 
             bool emailExists = await _db.Adopters
-                .AnyAsync(a =>
-                    a.Email == newEmail &&
-                    a.AdopterId != adopter.AdopterId);
+                .AnyAsync(a => a.Email == email &&
+                               a.AdopterId != adopterDto.AdopterId);
 
             if (emailExists)
-            {
-                throw new InvalidOperationException("Кандидат с този имейл вече съществува.");
-            }
+                throw new InvalidOperationException("Друг осиновител вече използва този имейл адрес.");
 
-            existingAdopter.Name = adopter.Name.Trim();
-            existingAdopter.Email = newEmail;
-            existingAdopter.Phone =
-                string.IsNullOrWhiteSpace(adopter.Phone)
-                    ? null
-                    : adopter.Phone.Trim();
+            adopter.Name = adopterDto.Name.Trim();
+            adopter.Email = email;
+            adopter.Phone = string.IsNullOrWhiteSpace(adopterDto.Phone)
+                ? null
+                : adopterDto.Phone.Trim();
 
             await _db.SaveChangesAsync();
         }
@@ -93,48 +111,17 @@ namespace PetAdoptionMini.Services
                 .FirstOrDefaultAsync(a => a.AdopterId == id);
 
             if (adopter == null)
-            {
-                throw new InvalidOperationException("Кандидатът за осиновяване не е намерен.");
-            }
+                throw new KeyNotFoundException("Осиновителят не е намерен.");
 
             bool hasAdoptedPets = await _db.Pets
                 .AnyAsync(p => p.AdopterId == id);
 
             if (hasAdoptedPets)
-            {
                 throw new InvalidOperationException(
-                    "Кандидатът не може да бъде изтрит, защото е осиновил животни.");
-            }
+                    "Осиновителят не може да бъде изтрит, защото има осиновени животни.");
 
             _db.Adopters.Remove(adopter);
-
             await _db.SaveChangesAsync();
-        }
-
-        private static void ValidateAdopter(Adopter adopter)
-        {
-            if (adopter == null)
-            {
-                throw new ArgumentNullException(nameof(adopter));
-            }
-
-            if (string.IsNullOrWhiteSpace(adopter.Name))
-            {
-                throw new ArgumentException(
-                    "Името на кандидата е задължително.");
-            }
-
-            if (string.IsNullOrWhiteSpace(adopter.Email))
-            {
-                throw new ArgumentException(
-                    "Имейлът е задължителен.");
-            }
-
-            if (!new EmailAddressAttribute().IsValid(adopter.Email.Trim()))
-            {
-                throw new ArgumentException(
-                    "Въведеният имейл адрес е невалиден.");
-            }
         }
     }
 }

@@ -17,7 +17,7 @@ namespace PetAdoptionMini.Services.DTOs.Pets
         public string Name { get; set; } = string.Empty;
 
         [Range(0, int.MaxValue,
-            ErrorMessage = "The age cannot be negative.")]
+            ErrorMessage = "Възрастта не може да бъде отрицателна.")]
         public int Age { get; set; }
 
         [StringLength(2000)]
