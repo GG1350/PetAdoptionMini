@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace PetAdoptionMini.Services.DTOs.Species
+﻿namespace PetAdoptionMini.Services.DTOs.Species
 {
     public class PetSpeciesDto
     {

@@ -1,11 +1,5 @@
-﻿using PetAdoptionMini.Data.Entities;
-using PetAdoptionMini.Data.Enums;
+﻿using PetAdoptionMini.Data.Enums;
 using PetAdoptionMini.Services.DTOs.Pets;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PetAdoptionMini.Services.Interfaces
 {
@@ -15,9 +9,9 @@ namespace PetAdoptionMini.Services.Interfaces
 
         Task<PetDetailsDto?> GetByIdAsync(Guid id);
 
-        Task<List<Pet>> GetByShelterIdAsync(Guid shelterId);
+        Task<List<PetListDto>> GetByShelterIdAsync(Guid shelterId);
 
-        Task<List<Pet>> SearchAsync(string? name,PetStatus? status,Guid? petSpeciesId,Guid? shelterId);
+        Task<List<PetListDto>> SearchAsync(string? name,PetStatus? status,Guid? petSpeciesId,Guid? shelterId);
 
         Task CreateAsync(PetCreateDto petDto);
 

@@ -1,5 +1,4 @@
-﻿using PetAdoptionMini.Data.Entities;
-using PetAdoptionMini.Services.DTOs.Shelters;
+﻿using PetAdoptionMini.Services.DTOs.Shelters;
 
 namespace PetAdoptionMini.Services.Interfaces
 {

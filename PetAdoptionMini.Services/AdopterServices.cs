@@ -3,7 +3,6 @@ using PetAdoptionMini.Data;
 using PetAdoptionMini.Data.Entities;
 using PetAdoptionMini.Services.DTOs.Adopters;
 using PetAdoptionMini.Services.Interfaces;
-using System.ComponentModel.DataAnnotations;
 
 namespace PetAdoptionMini.Services
 {

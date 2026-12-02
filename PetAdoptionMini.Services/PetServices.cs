@@ -54,58 +54,56 @@ namespace PetAdoptionMini.Services
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<List<Pet>> GetByShelterIdAsync(Guid shelterId)
+        public async Task<List<PetListDto>> GetByShelterIdAsync(Guid shelterId)
         {
             return await _db.Pets
-                .AsNoTracking()
-                .Include(p => p.PetSpecies)
-                .Include(p => p.Shelter)
                 .Where(p => p.ShelterId == shelterId)
-                .OrderBy(p => p.Name)
+                .Select(p => new PetListDto
+                {
+                    PetId = p.PetId,
+                    Name = p.Name,
+                    SpeciesName = p.PetSpecies!.Name,
+                    Age = p.Age,
+                    Status = p.Status,
+                    ShelterName = p.Shelter!.Name
+                })
                 .ToListAsync();
         }
 
-        public async Task<List<Pet>> SearchAsync(
-            string? name,
-            PetStatus? status,
-            Guid? petSpeciesId,
-            Guid? shelterId)
+        public async Task<List<PetListDto>> SearchAsync(string? name,PetStatus? status,Guid? petSpeciesId,Guid? shelterId)
         {
-            var query = _db.Pets
-                .AsNoTracking()
-                .Include(p => p.PetSpecies)
-                .Include(p => p.Shelter)
-                .Include(p => p.Adopter)
-                .AsQueryable();
+            var query = _db.Pets.AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(name))
             {
-                string searchName = name.Trim();
-
-                query = query.Where(p =>
-                    p.Name.Contains(searchName));
+                query = query.Where(p => p.Name.Contains(name.Trim()));
             }
 
             if (status.HasValue)
             {
-                query = query.Where(p =>
-                    p.Status == status.Value);
+                query = query.Where(p => p.Status == status.Value);
             }
 
             if (petSpeciesId.HasValue)
             {
-                query = query.Where(p =>
-                    p.PetSpeciesId == petSpeciesId.Value);
+                query = query.Where(p => p.PetSpeciesId == petSpeciesId.Value);
             }
 
             if (shelterId.HasValue)
             {
-                query = query.Where(p =>
-                    p.ShelterId == shelterId.Value);
+                query = query.Where(p => p.ShelterId == shelterId.Value);
             }
 
             return await query
-                .OrderBy(p => p.Name)
+                .Select(p => new PetListDto
+                {
+                    PetId = p.PetId,
+                    Name = p.Name,
+                    SpeciesName = p.PetSpecies!.Name,
+                    Age = p.Age,
+                    Status = p.Status,
+                    ShelterName = p.Shelter!.Name
+                })
                 .ToListAsync();
         }
 

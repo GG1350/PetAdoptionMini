@@ -1,10 +1,4 @@
-﻿using PetAdoptionMini.Data.Entities;
-using PetAdoptionMini.Services.DTOs.Species;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using PetAdoptionMini.Services.DTOs.Species;
 
 namespace PetAdoptionMini.Services.Interfaces
 {
