@@ -1,16 +1,17 @@
 ﻿using PetAdoptionMini.Data.Entities;
+using PetAdoptionMini.Services.DTOs.Shelters;
 
 namespace PetAdoptionMini.Services.Interfaces
 {
     public interface IShelterServices
     {
-        Task<List<Shelter>> GetAllAsync();
+        Task<List<ShelterListDto>> GetAllAsync();
 
-        Task<Shelter?> GetByIdAsync(Guid id);
+        Task<ShelterDetailsDto?> GetByIdAsync(Guid id);
 
-        Task CreateAsync(Shelter shelter);
+        Task CreateAsync(ShelterCreateDto shelterDto);
 
-        Task UpdateAsync(Shelter shelter);
+        Task UpdateAsync(ShelterUpdateDto shelterDto);
 
         Task DeleteAsync(Guid id);
     }

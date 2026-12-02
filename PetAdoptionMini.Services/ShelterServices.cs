@@ -1,7 +1,8 @@
-﻿using PetAdoptionMini.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using PetAdoptionMini.Data;
 using PetAdoptionMini.Data.Entities;
+using PetAdoptionMini.Services.DTOs.Shelters;
 using PetAdoptionMini.Services.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace PetAdoptionMini.Services
 {
@@ -14,89 +15,117 @@ namespace PetAdoptionMini.Services
             _db = db;
         }
 
-        public async Task<List<Shelter>> GetAllAsync()
+        public async Task<List<ShelterListDto>> GetAllAsync()
         {
             return await _db.Shelters
-                .AsNoTracking()
-                .OrderBy(s => s.Name)
+                .Select(s => new ShelterListDto
+                {
+                    ShelterId = s.ShelterId,
+                    Name = s.Name,
+                    Settlement = s.Settlement,
+                    Phone = s.Phone,
+                    PetsCount = s.Pets.Count()
+                })
                 .ToListAsync();
         }
 
-        public async Task<Shelter?> GetByIdAsync(Guid id)
+        public async Task<ShelterDetailsDto?> GetByIdAsync(Guid id)
         {
             return await _db.Shelters
-                .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.ShelterId == id);
+                .Where(s => s.ShelterId == id)
+                .Select(s => new ShelterDetailsDto
+                {
+                    ShelterId = s.ShelterId,
+                    Name = s.Name,
+                    Settlement = s.Settlement,
+                    Address = s.Address,
+                    Phone = s.Phone,
+                    PetsCount = s.Pets.Count()
+                })
+                .FirstOrDefaultAsync();
         }
 
-        public async Task CreateAsync(Shelter shelter)
+        public async Task CreateAsync(ShelterCreateDto shelterDto)
         {
-            if (string.IsNullOrWhiteSpace(shelter.Name))
+            ArgumentNullException.ThrowIfNull(shelterDto);
+
+            var name = shelterDto.Name?.Trim();
+            var settlement = shelterDto.Settlement?.Trim();
+
+            if (string.IsNullOrWhiteSpace(name))
             {
-                throw new ArgumentException(
-                    "Името на приюта е задължително.");
+                throw new ArgumentException("Името на приюта е задължително.");
             }
 
-            if (string.IsNullOrWhiteSpace(shelter.Settlement))
+            if (name.Length > 150)
             {
-                throw new ArgumentException(
-                    "Населеното място е задължително.");
+                throw new ArgumentException("Името на приюта не може да надвишава 150 символа.");
             }
 
-            shelter.Name = shelter.Name.Trim();
-            shelter.Settlement = shelter.Settlement.Trim();
+            if (string.IsNullOrWhiteSpace(settlement))
+            {
+                throw new ArgumentException("Населеното място е задължително.");
+            }
 
-            shelter.Address = string.IsNullOrWhiteSpace(shelter.Address)
-                ? null
-                : shelter.Address.Trim();
+            if (settlement.Length > 100)
+            {
+                throw new ArgumentException("Населеното място не може да надвишава 100 символа.");
+            }
 
-            shelter.Phone = string.IsNullOrWhiteSpace(shelter.Phone)
-                ? null
-                : shelter.Phone.Trim();
-
-            shelter.ShelterId = Guid.NewGuid();
+            var shelter = new Shelter
+            {
+                ShelterId = Guid.NewGuid(),
+                Name = name,
+                Settlement = settlement,
+                Address = shelterDto.Address?.Trim(),
+                Phone = shelterDto.Phone?.Trim()
+            };
 
             _db.Shelters.Add(shelter);
 
             await _db.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Shelter shelter)
+        public async Task UpdateAsync(ShelterUpdateDto shelterDto)
         {
-            if (string.IsNullOrWhiteSpace(shelter.Name))
+            ArgumentNullException.ThrowIfNull(shelterDto);
+
+            var name = shelterDto.Name?.Trim();
+            var settlement = shelterDto.Settlement?.Trim();
+
+            if (string.IsNullOrWhiteSpace(name))
             {
-                throw new ArgumentException(
-                    "Името на приюта е задължително.");
+                throw new ArgumentException("Името на приюта е задължително.");
             }
 
-            if (string.IsNullOrWhiteSpace(shelter.Settlement))
+            if (name.Length > 150)
             {
-                throw new ArgumentException(
-                    "Населеното място е задължително.");
+                throw new ArgumentException("Името на приюта не може да надвишава 150 символа.");
             }
 
-            var existingShelter = await _db.Shelters
-                .FirstOrDefaultAsync(
-                    s => s.ShelterId == shelter.ShelterId);
-
-            if (existingShelter == null)
+            if (string.IsNullOrWhiteSpace(settlement))
             {
-                throw new InvalidOperationException(
-                    "Приютът не е намерен.");
+                throw new ArgumentException("Населеното място е задължително.");
             }
 
-            existingShelter.Name = shelter.Name.Trim();
-            existingShelter.Settlement = shelter.Settlement.Trim();
+            if (settlement.Length > 100)
+            {
+                throw new ArgumentException("Населеното място не може да надвишава 100 символа.");
+            }
 
-            existingShelter.Address =
-                string.IsNullOrWhiteSpace(shelter.Address)
-                    ? null
-                    : shelter.Address.Trim();
+            var shelter = await _db.Shelters
+                .FirstOrDefaultAsync(s => s.ShelterId == shelterDto.ShelterId);
 
-            existingShelter.Phone =
-                string.IsNullOrWhiteSpace(shelter.Phone)
-                    ? null
-                    : shelter.Phone.Trim();
+            if (shelter == null)
+            {
+                throw new KeyNotFoundException(
+                    $"Приют с идентификатор {shelterDto.ShelterId} не беше намерен.");
+            }
+
+            shelter.Name = name;
+            shelter.Settlement = settlement;
+            shelter.Address = shelterDto.Address?.Trim();
+            shelter.Phone = shelterDto.Phone?.Trim();
 
             await _db.SaveChangesAsync();
         }
