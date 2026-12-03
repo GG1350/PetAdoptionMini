@@ -4,6 +4,7 @@ using PetAdoptionMini.Services.DTOs.Pets;
 using PetAdoptionMini.Services.DTOs.Shelters;
 using PetAdoptionMini.Services.DTOs.Species;
 using PetAdoptionMini.Web.ViewModels.Pets;
+using PetAdoptionMini.Web.ViewModels.Shelters;
 
 namespace PetAdoptionMini.Web.Mapping
 {
@@ -11,9 +12,16 @@ namespace PetAdoptionMini.Web.Mapping
     {
         public MappingProfile()
         {
+            //Pets
             CreateMap<PetDetailsDto, PetDetailsViewModel>().ForMember(dest => dest.Status,opt => opt.MapFrom(src => src.Status.ToString()));
             CreateMap<PetCreateViewModel, PetCreateDto>();
             CreateMap<PetDetailsDto, PetEditViewModel>();
+
+            //Shelters
+            CreateMap<ShelterDetailsDto, ShelterDetailsViewModel>();
+            CreateMap<ShelterCreateViewModel, ShelterCreateDto>();
+            CreateMap<ShelterEditViewModel, ShelterUpdateDto>();
+            CreateMap<ShelterDetailsDto, ShelterEditViewModel>();
         }
     }
 }
