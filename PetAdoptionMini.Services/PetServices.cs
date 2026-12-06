@@ -40,6 +40,7 @@ namespace PetAdoptionMini.Services
                     PetId = p.PetId,
                     Name = p.Name,
                     SpeciesName = p.PetSpecies!.Name,
+                    PetSpeciesId = p.PetSpeciesId,
                     Age = p.Age,
                     Description = p.Description,
                     Status = p.Status,

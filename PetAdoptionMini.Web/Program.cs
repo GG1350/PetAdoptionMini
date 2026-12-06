@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PetAdoptionMini.Data;
 using PetAdoptionMini.Services;
 using PetAdoptionMini.Services.Interfaces;
+using PetAdoptionMini.Web.Mapping;
 
 namespace PetAdoptionMini.Web
 {
@@ -23,6 +24,8 @@ namespace PetAdoptionMini.Web
             builder.Services.AddScoped<IShelterServices, ShelterServices>();
             builder.Services.AddScoped<IAdopterServices, AdopterServices>();
             builder.Services.AddScoped<IPetServices, PetServices>();
+
+            builder.Services.AddAutoMapper(typeof(MappingProfile));
 
             var app = builder.Build();
 

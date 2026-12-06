@@ -10,6 +10,8 @@ namespace PetAdoptionMini.Services.DTOs.Pets
 
         public string SpeciesName { get; set; } = string.Empty;
 
+        public Guid PetSpeciesId { get; set; }
+
         public int Age { get; set; }
 
         public string Description { get; set; } = string.Empty;
