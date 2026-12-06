@@ -3,6 +3,7 @@ using PetAdoptionMini.Services.DTOs.Adopters;
 using PetAdoptionMini.Services.DTOs.Pets;
 using PetAdoptionMini.Services.DTOs.Shelters;
 using PetAdoptionMini.Services.DTOs.Species;
+using PetAdoptionMini.Web.ViewModels.Adopters;
 using PetAdoptionMini.Web.ViewModels.Pets;
 using PetAdoptionMini.Web.ViewModels.Shelters;
 
@@ -22,6 +23,11 @@ namespace PetAdoptionMini.Web.Mapping
             CreateMap<ShelterCreateViewModel, ShelterCreateDto>();
             CreateMap<ShelterEditViewModel, ShelterUpdateDto>();
             CreateMap<ShelterDetailsDto, ShelterEditViewModel>();
+
+            //Adopters
+            CreateMap<AdopterCreateViewModel, AdopterCreateDto>();
+            CreateMap<AdopterEditViewModel, AdopterUpdateDto>();
+            CreateMap<AdopterDto, AdopterEditViewModel>();
         }
     }
 }
