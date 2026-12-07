@@ -1,0 +1,82 @@
+﻿@model PetAdoptionMini.Web.ViewModels.Pets.PetCreateViewModel
+
+@{
+    ViewData["Title"] = "Добавяне на животно";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Добавяне на животно</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Име</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Age" class="form-label">
+                        Възраст (месеци)
+                    </label>
+                    <input asp-for="Age" type="number" min="0"
+                           class="form-control" />
+                    <span asp-validation-for="Age" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">
+                        Описание
+                    </label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"></textarea>
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PetSpeciesId" class="form-label">
+                        Порода
+                    </label>
+                    <select asp-for="PetSpeciesId"
+                            asp-items="Model.Species"
+                            class="form-select">
+                        <option value="">Избери порода</option>
+                    </select>
+                    <span asp-validation-for="PetSpeciesId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ShelterId" class="form-label">
+                        Приют
+                    </label>
+                    <select asp-for="ShelterId"
+                            asp-items="Model.Shelters"
+                            class="form-select">
+                        <option value="">Избери приют</option>
+                    </select>
+                    <span asp-validation-for="ShelterId"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Добави
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Назад
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
