@@ -35,6 +35,7 @@ namespace PetAdoptionMini.Web.Mapping
             CreateMap<PetSpeciesCreateViewModel, PetSpeciesCreateDto>();
             CreateMap<PetSpeciesEditViewModel, PetSpeciesUpdateDto>();
             CreateMap<PetSpeciesDto, PetSpeciesEditViewModel>();
+            CreateMap<PetSpeciesDto, PetSpeciesDeleteViewModel>();
         }
     }
 }

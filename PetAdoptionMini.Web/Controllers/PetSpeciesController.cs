@@ -79,5 +79,31 @@ namespace PetAdoptionMini.Web.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var species = await _petSpeciesServices.GetByIdAsync(id);
+
+            if (species == null)
+            {
+                return NotFound();
+            }
+
+            var viewModel = _mapper.Map<PetSpeciesDeleteViewModel>(species);
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(Guid petSpeciesId)
+        {
+            await _petSpeciesServices.DeleteAsync(petSpeciesId);
+
+            return RedirectToAction(nameof(Index));
+        }
+
     }
 }

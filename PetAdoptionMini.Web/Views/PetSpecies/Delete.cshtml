@@ -1,0 +1,29 @@
+﻿@model PetAdoptionMini.Web.ViewModels.PetSpecies.PetSpeciesDeleteViewModel
+
+@{
+    ViewData["Title"] = "Изтриване на порода";
+}
+
+<h1>Изтриване на порода</h1>
+
+<h3>Сигурен ли си, че искаш да изтриеш тази порода?</h3>
+
+<hr />
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">
+            Име на породата
+        </dt>
+        <dd class="col-sm-10">
+            @Model.Name
+        </dd>
+    </dl>
+
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" name="petSpeciesId" value="@Model.PetSpeciesId" />
+
+        <button type="submit" class="btn btn-danger">Изтрий</button>
+        <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+    </form>
+</div>
