@@ -1,0 +1,32 @@
+﻿@model PetAdoptionMini.Web.ViewModels.Shelters.ShelterDetailsViewModel
+
+@{
+    ViewData["Title"] = "Изтриване на приют";
+}
+
+<h1>Изтриване на приют</h1>
+
+<h3>Сигурен ли си, че искаш да изтриеш този приют?</h3>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">Име</dt>
+    <dd class="col-sm-10">@Model.Name</dd>
+
+    <dt class="col-sm-2">Населено място</dt>
+    <dd class="col-sm-10">@Model.Settlement</dd>
+
+    <dt class="col-sm-2">Адрес</dt>
+    <dd class="col-sm-10">@Model.Address</dd>
+
+    <dt class="col-sm-2">Телефон</dt>
+    <dd class="col-sm-10">@Model.Phone</dd>
+</dl>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" name="shelterId" value="@Model.ShelterId" />
+
+    <button type="submit" class="btn btn-danger">Изтрий</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>

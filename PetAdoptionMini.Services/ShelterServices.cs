@@ -23,6 +23,7 @@ namespace PetAdoptionMini.Services
                     ShelterId = s.ShelterId,
                     Name = s.Name,
                     Settlement = s.Settlement,
+                    Address = s.Address,
                     Phone = s.Phone,
                     PetsCount = s.Pets.Count()
                 })

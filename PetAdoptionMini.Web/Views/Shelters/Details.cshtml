@@ -1,0 +1,57 @@
+﻿@model PetAdoptionMini.Web.ViewModels.Shelters.ShelterDetailsViewModel
+
+@{
+    ViewData["Title"] = "Информация за приют";
+}
+
+<h1>@Model.Name</h1>
+
+<hr />
+
+<h4>Информация за приюта</h4>
+
+<dl class="row">
+    <dt class="col-sm-2">Населено място</dt>
+    <dd class="col-sm-10">@Model.Settlement</dd>
+
+    <dt class="col-sm-2">Адрес</dt>
+    <dd class="col-sm-10">@Model.Address</dd>
+
+    <dt class="col-sm-2">Телефон</dt>
+    <dd class="col-sm-10">@Model.Phone</dd>
+</dl>
+
+<hr />
+
+<h4>Животни в приюта</h4>
+
+@if (Model.Pets == null || !Model.Pets.Any())
+{
+    <p>Все още няма животни в този приют.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Име</th>
+                <th>Порода</th>
+                <th>Възраст (месеци)</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pet in Model.Pets)
+            {
+                <tr>
+                    <td>@pet.Name</td>
+                    <td>@pet.SpeciesName</td>
+                    <td>@pet.Age</td>
+                    <td>@pet.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Назад към приютите</a>

@@ -78,11 +78,6 @@ namespace PetAdoptionMini.Data.Migrations
                     b.Property<Guid>("ShelterId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Species")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
