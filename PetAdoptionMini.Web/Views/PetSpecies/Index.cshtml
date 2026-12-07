@@ -1,0 +1,50 @@
+﻿@model PetAdoptionMini.Web.ViewModels.PetSpecies.PetSpeciesIndexViewModel
+
+@{
+    ViewData["Title"] = "Породи";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Породи</h1>
+
+        <a asp-action="Create" class="btn btn-primary">
+            Добави порода
+        </a>
+    </div>
+
+    @if (Model.Species.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Име на породата</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var species in Model.Species)
+                    {
+                        <tr>
+                            <td>@species.Name</td>
+                            <td>
+                                <a asp-action="Edit"
+                                   asp-route-id="@species.PetSpeciesId"
+                                   class="btn btn-sm btn-warning">
+                                    Редактирай
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Все още няма добавени породи.
+        </div>
+    }
+</div>

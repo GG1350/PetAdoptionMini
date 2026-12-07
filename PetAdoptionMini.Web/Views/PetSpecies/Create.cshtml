@@ -1,0 +1,41 @@
+﻿@model PetAdoptionMini.Web.ViewModels.PetSpecies.PetSpeciesCreateViewModel
+
+@{
+    ViewData["Title"] = "Добавяне на порода";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Добавяне на порода</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">
+                        Име на породата
+                    </label>
+
+                    <input asp-for="Name" class="form-control" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Добави
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Назад
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
