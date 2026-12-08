@@ -1,0 +1,38 @@
+﻿@model PetAdoptionMini.Web.ViewModels.Pets.PetAdoptViewModel
+
+@{
+    ViewData["Title"] = "Осиновяване на животно";
+}
+
+<h1>Осиновяване на животно</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Adopt" method="post">
+            <input type="hidden" asp-for="PetId" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="AdopterId" class="control-label">Осиновител</label>
+                <select asp-for="AdopterId"
+                        asp-items="Model.Adopters"
+                        class="form-select">
+                    <option value="">-- Избери осиновител --</option>
+                </select>
+                <span asp-validation-for="AdopterId" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Осинови</button>
+            <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

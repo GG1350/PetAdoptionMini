@@ -1,4 +1,5 @@
 ﻿using PetAdoptionMini.Data.Enums;
+using PetAdoptionMini.Data.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace PetAdoptionMini.Data.Entities
@@ -10,7 +11,7 @@ namespace PetAdoptionMini.Data.Entities
         [MaxLength(100)]
         public string Name { get; set; } = string.Empty;
         [Required]
-        [Range(0, int.MaxValue, ErrorMessage = "The age cannot be negative.")]
+        [Range(0, PetAgeLimits.MaximumAgeInMonths, ErrorMessage = "Възрастта трябва да бъде между 0 и 600 месеца.")]
         public int Age { get; set; }
         public string Description { get; set; } = string.Empty;
         public PetStatus Status { get; set; } = PetStatus.SearchingForHome;

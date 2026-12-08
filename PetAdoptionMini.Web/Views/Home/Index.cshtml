@@ -1,8 +1,128 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Начало";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-5 mb-4 bg-light rounded-3">
+    <h1 class="display-4 fw-bold">PetAdoptionMini</h1>
+
+    <p class="lead mt-3">
+        Всяко животно заслужава дом.
+    </p>
+
+    <p class="text-muted">
+        Платформа за управление на животни, приюти,
+        породи и осиновители.
+    </p>
+
+    <a asp-controller="Pets"
+       asp-action="Index"
+       class="btn btn-primary btn-lg mt-3">
+        Разгледай животните
+    </a>
+</div>
+
+<h2 class="text-center mb-4">Основни раздели</h2>
+
+<div class="row g-4">
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <h4 class="card-title">Животни</h4>
+
+                <p class="card-text text-muted">
+                    Разглеждай, добавяй и управлявай животните,
+                    които търсят нов дом.
+                </p>
+
+                <a asp-controller="Pets"
+                   asp-action="Index"
+                   class="btn btn-primary w-100">
+                    Към животните
+                </a>
+
+                <a asp-controller="Pets"
+                   asp-action="Create"
+                   class="btn btn-outline-primary w-100 mt-2">
+                    Добави животно
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <h4 class="card-title">Приюти</h4>
+
+                <p class="card-text text-muted">
+                    Управлявай информацията за приютите
+                    и животните в тях.
+                </p>
+
+                <a asp-controller="Shelters"
+                   asp-action="Index"
+                   class="btn btn-primary w-100">
+                    Към приютите
+                </a>
+
+                <a asp-controller="Shelters"
+                   asp-action="Create"
+                   class="btn btn-outline-primary w-100 mt-2">
+                    Добави приют
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <h4 class="card-title">Породи</h4>
+
+                <p class="card-text text-muted">
+                    Управлявай наличните породи
+                    на животните.
+                </p>
+
+                <a asp-controller="PetSpecies"
+                   asp-action="Index"
+                   class="btn btn-primary w-100">
+                    Към породите
+                </a>
+
+                <a asp-controller="PetSpecies"
+                   asp-action="Create"
+                   class="btn btn-outline-primary w-100 mt-2">
+                    Добави порода
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <h4 class="card-title">Осиновители</h4>
+
+                <p class="card-text text-muted">
+                    Разглеждай и управлявай
+                    регистрираните осиновители.
+                </p>
+
+                <a asp-controller="Adopters"
+                   asp-action="Index"
+                   class="btn btn-primary w-100">
+                    Към осиновителите
+                </a>
+
+                <a asp-controller="Adopters"
+                   asp-action="Create"
+                   class="btn btn-outline-primary w-100 mt-2">
+                    Добави осиновител
+                </a>
+            </div>
+        </div>
+    </div>
+
 </div>

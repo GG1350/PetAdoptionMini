@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PetAdoptionMini.Data;
 using PetAdoptionMini.Services;
+using PetAdoptionMini.Services.DTOs.Pets;
 using PetAdoptionMini.Services.Interfaces;
 using PetAdoptionMini.Web.Mapping;
 

@@ -44,12 +44,19 @@ namespace PetAdoptionMini.Web.Controllers
 
             var speciesDto = _mapper.Map<PetSpeciesCreateDto>(viewModel);
 
-            await _petSpeciesServices.CreateAsync(speciesDto);
-
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                await _petSpeciesServices.CreateAsync(speciesDto);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(nameof(viewModel.Name), ex.Message);
+                return View(viewModel);
+            }
         }
 
-        [HttpGet]
+            [HttpGet]
         public async Task<IActionResult> Edit(Guid id)
         {
             var species = await _petSpeciesServices.GetByIdAsync(id);
@@ -75,13 +82,20 @@ namespace PetAdoptionMini.Web.Controllers
 
             var dto = _mapper.Map<PetSpeciesUpdateDto>(model);
 
-            await _petSpeciesServices.UpdateAsync(dto);
-
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                await _petSpeciesServices.UpdateAsync(dto);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(nameof(model.Name), ex.Message);
+                return View(model);
+            }
         }
 
 
-        [HttpGet]
+            [HttpGet]
         public async Task<IActionResult> Delete(Guid id)
         {
             var species = await _petSpeciesServices.GetByIdAsync(id);
@@ -96,11 +110,19 @@ namespace PetAdoptionMini.Web.Controllers
             return View(viewModel);
         }
 
-        [HttpPost]
+        [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(Guid petSpeciesId)
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            await _petSpeciesServices.DeleteAsync(petSpeciesId);
+            try
+            {
+                await _petSpeciesServices.DeleteAsync(id);
+                TempData["SuccessMessage"] = "Породата беше изтрита успешно.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
 
             return RedirectToAction(nameof(Index));
         }

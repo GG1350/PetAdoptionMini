@@ -2,6 +2,7 @@
 using PetAdoptionMini.Data;
 using PetAdoptionMini.Data.Entities;
 using PetAdoptionMini.Data.Enums;
+using PetAdoptionMini.Data.Validation;
 using PetAdoptionMini.Services.DTOs.Pets;
 using PetAdoptionMini.Services.Interfaces;
 
@@ -126,6 +127,10 @@ namespace PetAdoptionMini.Services
 
             ValidatePet(pet);
 
+            await ValidatePetReferencesAsync(
+                pet.PetSpeciesId,
+                pet.ShelterId);
+
             _db.Pets.Add(pet);
 
             await _db.SaveChangesAsync();
@@ -144,13 +149,29 @@ namespace PetAdoptionMini.Services
                     $"Животно с ID {petDto.PetId} не е намерено.");
             }
 
-            pet.Name = petDto.Name;
-            pet.Age = petDto.Age;
-            pet.Description = petDto.Description;
-            pet.PetSpeciesId = petDto.PetSpeciesId;
-            pet.ShelterId = petDto.ShelterId;
+            var updatedPet = new Pet
+            {
+                PetId = pet.PetId,
+                Name = petDto.Name,
+                Age = petDto.Age,
+                Description = petDto.Description,
+                PetSpeciesId = petDto.PetSpeciesId,
+                ShelterId = petDto.ShelterId,
+                Status = pet.Status,
+                AdopterId = pet.AdopterId
+            };
 
-            ValidatePet(pet);
+            ValidatePet(updatedPet);
+
+            await ValidatePetReferencesAsync(
+                updatedPet.PetSpeciesId,
+                updatedPet.ShelterId);
+
+            pet.Name = updatedPet.Name;
+            pet.Age = updatedPet.Age;
+            pet.Description = updatedPet.Description;
+            pet.PetSpeciesId = updatedPet.PetSpeciesId;
+            pet.ShelterId = updatedPet.ShelterId;
 
             await _db.SaveChangesAsync();
         }
@@ -166,10 +187,17 @@ namespace PetAdoptionMini.Services
                     "Животното не е намерено.");
             }
 
+            if (pet.Status == PetStatus.Adopted || pet.AdopterId != null)
+            {
+                throw new InvalidOperationException(
+                    "Осиновено животно не може да бъде изтрито.");
+            }
+
             _db.Pets.Remove(pet);
 
             await _db.SaveChangesAsync();
         }
+
 
         public async Task AdoptAsync(Guid petId, Guid adopterId)
         {
@@ -210,10 +238,9 @@ namespace PetAdoptionMini.Services
                     "Името на животното е задължително.");
             }
 
-            if (pet.Age < 0)
+            if (pet.Age < 0 || pet.Age > PetAgeLimits.MaximumAgeInMonths)
             {
-                throw new ArgumentException(
-                    "Възрастта не може да бъде отрицателна.");
+                throw new ArgumentException("Възрастта трябва да бъде между 0 и 600 месеца.");
             }
 
             if (pet.PetSpeciesId == Guid.Empty)
@@ -231,6 +258,39 @@ namespace PetAdoptionMini.Services
             {
                 throw new ArgumentException(
                     "Описанието не може да надвишава 2000 символа.");
+            }
+        }
+
+        private async Task ValidatePetReferencesAsync(Guid petSpeciesId, Guid shelterId)
+        {
+            if (petSpeciesId == Guid.Empty)
+            {
+                throw new ArgumentException(
+                    "Трябва да изберете порода.");
+            }
+
+            bool speciesExists = await _db.PetSpecies
+                .AnyAsync(s => s.PetSpeciesId == petSpeciesId);
+
+            if (!speciesExists)
+            {
+                throw new ArgumentException(
+                    "Избраната порода не съществува.");
+            }
+
+            if (shelterId == Guid.Empty)
+            {
+                throw new ArgumentException(
+                    "Трябва да изберете приют.");
+            }
+
+            bool shelterExists = await _db.Shelters
+                .AnyAsync(s => s.ShelterId == shelterId);
+
+            if (!shelterExists)
+            {
+                throw new ArgumentException(
+                    "Избраният приют не съществува.");
             }
         }
     }

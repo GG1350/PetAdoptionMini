@@ -124,11 +124,19 @@ namespace PetAdoptionMini.Web.Controllers
             return View(viewModel);
         }
 
-        [HttpPost]
+        [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(Guid shelterId)
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            await _shelterServices.DeleteAsync(shelterId);
+            try
+            {
+                await _shelterServices.DeleteAsync(id);
+                TempData["SuccessMessage"] = "Приютът беше изтрит успешно.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
 
             return RedirectToAction(nameof(Index));
         }

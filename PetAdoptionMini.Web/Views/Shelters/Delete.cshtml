@@ -24,7 +24,7 @@
     <dd class="col-sm-10">@Model.Phone</dd>
 </dl>
 
-<form asp-action="DeleteConfirmed" method="post">
+<form asp-action="Delete" method="post">
     <input type="hidden" name="shelterId" value="@Model.ShelterId" />
 
     <button type="submit" class="btn btn-danger">Изтрий</button>

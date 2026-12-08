@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using PetAdoptionMini.Data.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace PetAdoptionMini.Web.ViewModels.Pets
@@ -9,7 +10,7 @@ namespace PetAdoptionMini.Web.ViewModels.Pets
         [StringLength(100, ErrorMessage = "Името не може да бъде по-дълго от 100 символа.")]
         public string Name { get; set; } = string.Empty;
 
-        [Range(0, int.MaxValue, ErrorMessage = "Възрастта не може да бъде отрицателна.")]
+        [PetAge]
         public int Age { get; set; }
 
         [StringLength(2000, ErrorMessage = "Описанието не може да бъде по-дълго от 2000 символа.")]

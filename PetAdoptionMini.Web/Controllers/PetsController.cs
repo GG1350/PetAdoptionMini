@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PetAdoptionMini.Data.Enums;
+using PetAdoptionMini.Services;
 using PetAdoptionMini.Services.DTOs.Pets;
 using PetAdoptionMini.Services.Interfaces;
 using PetAdoptionMini.Web.ViewModels.Pets;
@@ -14,13 +15,16 @@ namespace PetAdoptionMini.Web.Controllers
         private readonly IPetSpeciesServices _petSpeciesServices;
         private readonly IShelterServices _shelterServices;
         private readonly IMapper _mapper;
+        private readonly IAdopterServices _adopterServices;
 
-        public PetsController(IPetServices petServices,IPetSpeciesServices petSpeciesServices,IShelterServices shelterServices, IMapper mapper)
+        public PetsController(IPetServices petServices,IPetSpeciesServices petSpeciesServices,IShelterServices shelterServices, 
+            IMapper mapper,IAdopterServices adopterServices)
         {
             _petServices = petServices;
             _petSpeciesServices = petSpeciesServices;
             _shelterServices = shelterServices;
             _mapper = mapper;
+            _adopterServices = adopterServices;
         }
 
         public async Task<IActionResult> Index(string? name,PetStatus? status,Guid? speciesId,Guid? shelterId)
@@ -124,6 +128,7 @@ namespace PetAdoptionMini.Web.Controllers
             return View(viewModel);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(PetEditViewModel viewModel)
@@ -136,10 +141,27 @@ namespace PetAdoptionMini.Web.Controllers
 
             var dto = _mapper.Map<PetUpdateDto>(viewModel);
 
-            await _petServices.UpdateAsync(dto);
+            try
+            {
+                await _petServices.UpdateAsync(dto);
 
-            return RedirectToAction(nameof(Index));
+                TempData["SuccessMessage"] = "Данните за животното бяха обновени успешно.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+
+            await PopulateEditListsAsync(viewModel);
+            return View(viewModel);
         }
+
 
         private async Task PopulateEditListsAsync(PetEditViewModel viewModel)
         {
@@ -174,13 +196,93 @@ namespace PetAdoptionMini.Web.Controllers
             return View(viewModel);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(Guid petId)
         {
-            await _petServices.DeleteAsync(petId);
+            try
+            {
+                await _petServices.DeleteAsync(petId);
+
+                TempData["SuccessMessage"] = "Животното беше изтрито успешно.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
 
             return RedirectToAction(nameof(Index));
+        }
+
+
+        //pet adoption
+        [HttpGet]
+        public async Task<IActionResult> Adopt(Guid id)
+        {
+            var pet = await _petServices.GetByIdAsync(id);
+
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            if (pet.Status != PetStatus.SearchingForHome)
+            {
+                return BadRequest();
+            }
+
+            var viewModel = new PetAdoptViewModel
+            {
+                PetId = pet.PetId,
+                Adopters = (await _adopterServices.GetAllAsync())
+                    .Select(a => new SelectListItem
+                    {
+                        Value = a.AdopterId.ToString(),
+                        Text = a.Name
+                    })
+            };
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Adopt(PetAdoptViewModel viewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                viewModel.Adopters = (await _adopterServices.GetAllAsync())
+                    .Select(a => new SelectListItem
+                    {
+                        Value = a.AdopterId.ToString(),
+                        Text = a.Name
+                    });
+
+                return View(viewModel);
+            }
+
+            var dto = _mapper.Map<PetAdoptDto>(viewModel);
+
+            try
+            {
+                await _petServices.AdoptAsync(viewModel.PetId, dto.AdopterId);
+
+                return RedirectToAction(nameof(Details), new { id = viewModel.PetId });
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+
+                viewModel.Adopters = (await _adopterServices.GetAllAsync())
+                    .Select(a => new SelectListItem
+                    {
+                        Value = a.AdopterId.ToString(),
+                        Text = a.Name
+                    });
+
+                return View(viewModel);
+            }
         }
     }
 }
