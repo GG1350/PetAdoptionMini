@@ -1,0 +1,40 @@
+﻿@model PetAdoptionMini.Web.ViewModels.Pets.PetDetailsViewModel
+
+@{
+    ViewData["Title"] = "Подробности за животно";
+}
+
+<h1>Подробности за животно</h1>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Име</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+
+    <dt class="col-sm-3">Порода</dt>
+    <dd class="col-sm-9">@Model.SpeciesName</dd>
+
+    <dt class="col-sm-3">Възраст (месеци)</dt>
+    <dd class="col-sm-9">@Model.Age</dd>
+
+    <dt class="col-sm-3">Описание</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+
+    <dt class="col-sm-3">Статус</dt>
+    <dd class="col-sm-9">@Model.Status</dd>
+
+    <dt class="col-sm-3">Приют</dt>
+    <dd class="col-sm-9">@Model.ShelterName</dd>
+
+    <dt class="col-sm-3">Населено място</dt>
+    <dd class="col-sm-9">@Model.ShelterSettlement</dd>
+
+    @if (Model.AdopterName != null)
+    {
+        <dt class="col-sm-3">Осиновител</dt>
+        <dd class="col-sm-9">@Model.AdopterName</dd>
+    }
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">Назад</a>

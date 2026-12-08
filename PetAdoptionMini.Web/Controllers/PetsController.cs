@@ -91,5 +91,96 @@ namespace PetAdoptionMini.Web.Controllers
                 Text = s.Name
             });
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(Guid id)
+        {
+            var pet = await _petServices.GetByIdAsync(id);
+
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            var viewModel = _mapper.Map<PetDetailsViewModel>(pet);
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            var pet = await _petServices.GetByIdAsync(id);
+
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            var viewModel = _mapper.Map<PetEditViewModel>(pet);
+
+            await PopulateEditListsAsync(viewModel);
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(PetEditViewModel viewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                await PopulateEditListsAsync(viewModel);
+                return View(viewModel);
+            }
+
+            var dto = _mapper.Map<PetUpdateDto>(viewModel);
+
+            await _petServices.UpdateAsync(dto);
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private async Task PopulateEditListsAsync(PetEditViewModel viewModel)
+        {
+            var species = await _petSpeciesServices.GetAllAsync();
+            var shelters = await _shelterServices.GetAllAsync();
+
+            viewModel.Species = species.Select(s => new SelectListItem
+            {
+                Value = s.PetSpeciesId.ToString(),
+                Text = s.Name
+            });
+
+            viewModel.Shelters = shelters.Select(s => new SelectListItem
+            {
+                Value = s.ShelterId.ToString(),
+                Text = s.Name
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var pet = await _petServices.GetByIdAsync(id);
+
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            var viewModel = _mapper.Map<PetDetailsViewModel>(pet);
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(Guid petId)
+        {
+            await _petServices.DeleteAsync(petId);
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
